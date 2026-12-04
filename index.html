@@ -483,6 +483,50 @@ button:active,.btn:active,.club-tile:active{transform:translateY(3px) scale(.985
 @media(max-width:360px){.club-grid{gap:7px}.club-tile{padding:11px;min-height:125px}.monthly-player{width:65px}.monthly-avatar{width:36px;height:36px}}
 
 </style>
+<style>
+
+/* V16 — formation-aware player movement and refined form typography */
+.pitch .tk{
+  transition:filter .22s ease;
+  transform:translate(-50%,-50%);
+  will-change:transform,filter;
+}
+.pitch .tk .lg{
+  width:clamp(43px,11vw,58px);height:clamp(43px,11vw,58px);
+  border:2.5px solid #f5d0fe;
+  box-shadow:0 0 0 3px rgba(168,85,247,.34),0 0 18px rgba(192,132,252,.48),0 7px 15px rgba(0,0,0,.48);
+}
+.pitch .tk em{
+  display:inline-block;margin-top:4px;padding:3px 9px;
+  min-width:34px;border-radius:999px;
+  font-size:11px;font-weight:900;letter-spacing:.045em;
+  background:linear-gradient(180deg,#a855f7,#5b21b6);
+  border:1px solid rgba(243,232,255,.55);
+  box-shadow:0 3px 0 #35116f,0 5px 10px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.3);
+}
+.pitch .tk>div:not(.lg){
+  margin-top:3px;padding:2px 7px;border-radius:8px;
+  background:rgba(9,5,24,.72);border:1px solid rgba(221,214,254,.17);
+  color:#fff;font-size:clamp(10px,2.7vw,12px);font-weight:850;
+  line-height:1.25;white-space:nowrap;text-shadow:0 1px 3px #000;
+  box-shadow:0 3px 8px rgba(0,0,0,.22);
+}
+input:not([type="checkbox"]):not([type="radio"]),select,textarea{
+  font-size:15px!important;line-height:1.5!important;font-weight:600!important;
+  min-height:50px!important;padding:12px 15px!important;
+  letter-spacing:.005em;
+}
+input::placeholder,textarea::placeholder{font-size:14px;font-weight:500;color:#9e91bb}
+label{display:block;margin:8px 0 6px;font-size:13px;font-weight:800;letter-spacing:.025em}
+.c label{color:#d9cafa}
+.btn,button.btn{font-size:14px;font-weight:800;letter-spacing:.025em}
+@media(max-width:390px){
+ .pitch .tk .lg{width:42px;height:42px}
+ .pitch .tk em{font-size:10px;padding:2px 7px}
+ .pitch .tk>div:not(.lg){font-size:10px}
+}
+
+</style>
 </head><body><main id="app"><div class="sk"></div><div class="sk"></div></main><nav id="nv"></nav><div class="ov" id="ov"><div class="mb" id="mb"></div></div>
 <script>
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),K='fcng1';
@@ -543,6 +587,18 @@ function asg(pool,sl,val){const ids=sl.map(()=>null),u=new Set(),tk=new Set();po
 const fitT=(p,pos)=>p.fav==pos?'Đúng vị trí sở trường':(p.alt||[]).includes(pos)?'Chơi tốt ở vị trí phụ':'Lấp chỗ trống',stT=s=>s.n?`${s.g} bàn, ${s.a} KT, ${s.n} trận, thắng ${s.w}`:'chưa có trận';
 let L={t:5,f:'1-2-1',ids:[],why:[],mode:'',msg:''},PF={k:'all',f:'',t:''},SK='g',PQ='',RND={a:[],b:[],spinning:false,selected:S?.players?.map(p=>p.id)||[],current:null,queue:[],step:0},M=null,D=null,AT='m',LG='';
 const wk=()=>{const d=new Date(),o=(d.getDay()+6)%7,s=new Date(d-o*864e5),e=new Date(+s+6*864e5),f=x=>x.toISOString().slice(0,10);return{f:f(s),t:f(e)}};
+
+function reflowLineup(nextT,nextF){
+ const oldIds=(L.ids||[]).filter((id,i,a)=>id&&pl(id)&&a.indexOf(id)===i);
+ const nextSlots=slots(nextT,nextF),pool=oldIds.map(id=>pl(id)).filter(Boolean);
+ const current=new Set(oldIds);
+ const nextIds=asg(pool,nextSlots,(p,pos)=>(current.has(p.id)?1000:0)+fit(p,pos)*100+ovr(stats()[p.id])/100);
+ L.t=nextT;L.f=nextF;L.ids=nextIds;
+ L.why=nextIds.map((id,i)=>id?'Được tự động sắp xếp từ sơ đồ trước · '+fitT(pl(id),nextSlots[i].p):'');
+ L.msg=pool.length>nextSlots.length?`Đã giữ ${nextSlots.length}/${pool.length} cầu thủ phù hợp với sơ đồ mới.`:'Đã tự động chuyển cầu thủ sang vị trí mới.';
+ L.mode='';
+}
+
 function gen(mode){const sl=slots(L.t,L.f),P=S.players,st=stats();L.mode=mode;L.msg='';L.why=[];
 if(P.length<sl.length&&mode!='auto'){L.ids=sl.map(()=>null);L.msg=`Cần ít nhất ${sl.length} cầu thủ (hiện có ${P.length}).`;return}
 let pool=P,val,why=(p,pos)=>fitT(p,pos)+' · '+stT(st[p.id]);
@@ -614,7 +670,7 @@ return `<h2>Phong độ đội</h2><div class="g">${[['Trận',f.n],['Thắng',f
 function pitch(){const sl=slots(L.t,L.f);return `<div class="pitch" id="pt"><div class="bx" style="top:0;border-top:0"></div><div class="bx" style="bottom:0;border-bottom:0"></div>${sl.map((s,i)=>{const p=pl(L.ids[i]);return `<div class="tk" data-i="${i}" data-player="${p?p.id:''}" style="left:${s.x}%;top:${s.y}%">${p?av(p):'<span class="lg" style="background:#0005">+</span>'}<div>${p?E(sn(p.name)):''}</div><em>${s.p}</em></div>`}).join('')}</div>`}
 function vLineup(){const fm=Object.keys(FM[L.t]),tot=L.mode=='totw';return `<h2>Đội hình tiêu biểu</h2><div class="c"><div class="tabs"><button class="btn ${L.t==5?'':'s'} sm" data-a="lt" data-v="5">SÂN 5</button><button class="btn ${L.t==7?'':'s'} sm" data-a="lt" data-v="7">SÂN 7</button>${fm.map(f=>`<button class="btn ${L.f==f?'':'s'} sm" data-a="lf" data-v="${f}">${f}</button>`).join('')}</div>
 <div class="row"><button class="btn" data-a="gen" data-v="best">BEST XI</button><button class="btn" data-a="gen" data-v="rand">${L.mode=='rand'?'RANDOM AGAIN':'RANDOM'}</button><button class="btn" data-a="gen" data-v="totw">TOTW</button><button class="btn s" data-a="gen" data-v="auto">AUTO ARRANGE</button><button class="btn s" data-a="cf">CHANGE FORMATION</button><button class="btn s" data-a="rs">RESET</button><button class="btn s" data-a="ls">LƯU</button><button class="btn s" data-a="ll">KHÔI PHỤC</button></div>
-<div class="mt">Chế độ đánh giá tự động bằng thuật toán chấm điểm từ dữ liệu trận (không dùng AI ngoài). Chạm hoặc kéo thả cầu thủ để đổi.</div></div>${L.msg?`<div class="c" style="border-color:var(--gold)">${E(L.msg)}</div>`:''}<div class="${tot?'gold':''}">${pitch()}</div>${L.why.some(Boolean)?`<div class="c"><h3>Lý do lựa chọn</h3>${slots(L.t,L.f).map((s,i)=>L.ids[i]?`<div class="mt"><b>${s.p} ${E(sn(pl(L.ids[i]).name))}</b> (OVR ${ovr(stats()[L.ids[i]])}): ${E(L.why[i])}</div>`:'').join('')}</div>`:''}`}
+<div class="mt">Chế độ đánh giá tự động bằng thuật toán chấm điểm từ dữ liệu trận (không dùng AI ngoài). Khi đổi sơ đồ, cầu thủ đang có sẽ tự di chuyển đến vị trí mới trên sân. Bạn vẫn có thể chạm hoặc kéo thả để đổi thủ công.</div></div>${L.msg?`<div class="c" style="border-color:var(--gold)">${E(L.msg)}</div>`:''}<div class="${tot?'gold':''}">${pitch()}</div>${L.why.some(Boolean)?`<div class="c"><h3>Lý do lựa chọn</h3>${slots(L.t,L.f).map((s,i)=>L.ids[i]?`<div class="mt"><b>${s.p} ${E(sn(pl(L.ids[i]).name))}</b> (OVR ${ovr(stats()[L.ids[i]])}): ${E(L.why[i])}</div>`:'').join('')}</div>`:''}`}
 function vMe(){const u=me();if(!u)return `<h2>Trang cá nhân</h2><div class="c"><label>Username</label><input id="lu" autocapitalize="off"><label>Mật khẩu</label><input id="lp" type="password"><button class="btn" data-a="login">Đăng nhập</button><div class="mt">Tài khoản do admin cấp. Mật khẩu ban đầu do admin thông báo; bạn phải đổi ở lần đăng nhập đầu tiên.</div></div>`;
 if(u.must)return `<h2>Đổi mật khẩu bắt buộc</h2><div class="c"><label>Mật khẩu mới (≥6 ký tự)</label><input id="np" type="password"><button class="btn" data-a="pw">Lưu mật khẩu</button></div>`;
 const s=stats()[u.id],mt=S.matches.filter(m=>m.teamA.playerIds.includes(u.id)||m.teamB.playerIds.includes(u.id)).sort((a,b)=>b.date.localeCompare(a.date));
@@ -729,7 +785,7 @@ setTimeout(()=>{const sa=RND.a.reduce((n,x)=>n+(Number(x.ovr)||50),0),sb=RND.b.r
 next()},
 resetTeams:()=>{if(RND.spinning)return;RND={a:[],b:[],spinning:false,selected:RND.selected||S.players.map(p=>p.id),current:null,queue:[],step:0};render()}, om:v=>{M={k:'m',id:v};mdl()},op:v=>{if(!v)return;M={k:'p',id:v};mdl()},x:()=>{M=null;mdl()},fl:(_v,el)=>{if(el&&el.classList)el.classList.toggle('fl')},sk:v=>{SK=v;render()},
 pf:(v,el)=>{PF.k=el.value;render()},pfd:(v,el)=>{PF[el.dataset.k]=el.value;render()},
-lt:v=>{L.t=+v;L.f=Object.keys(FM[L.t])[0];L.ids=[];L.why=[];L.mode='';L.msg='';render()},lf:v=>{L.f=v;L.ids=[];L.why=[];L.msg='';render()},gen:v=>{gen(v);render()},
+lt:v=>{const nt=+v,nf=Object.keys(FM[nt])[0];reflowLineup(nt,nf);render()},lf:v=>{reflowLineup(L.t,v);render()},gen:v=>{gen(v);render()},
 cf:()=>{const k=Object.keys(FM[L.t]);L.f=k[(k.indexOf(L.f)+1)%k.length];if(L.mode&&L.mode!='totw')gen(L.mode);else{L.ids=[];L.why=[]}render()},rs:()=>{L.ids=[];L.why=[];L.mode='';L.msg='';render()},
 ls:()=>{if(!L.ids.some(Boolean))return toast('Chưa có đội hình để lưu',1);S.lineups[L.t+L.f]=L.ids;save()&&toast('Đã lưu đội hình')},ll:()=>{const s=S.lineups[L.t+L.f];if(!s)return toast('Chưa có đội hình đã lưu cho sơ đồ này',1);L.ids=s.filter(id=>!id||pl(id)).concat();L.why=[];L.mode='';render()},
 pset:v=>{const i=M.i,o=L.ids.indexOf(v);if(o>=0)L.ids[o]=L.ids[i];L.ids[i]=v;L.why=[];M=null;render()},
