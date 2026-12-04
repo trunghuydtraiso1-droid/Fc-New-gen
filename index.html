@@ -176,7 +176,151 @@ nav a.on{
   nav.h{transform:translate(-50%,110%)}
 }
 
-</style></head><body><main id="app"><div class="sk"></div><div class="sk"></div></main><nav id="nv"></nav><div class="ov" id="ov"><div class="mb" id="mb"></div></div>
+</style><style>
+
+/* V12 — premium tactile UI, sharper typography and dimensional controls */
+:root{
+  --bg:#070311;--card:#17102f;--bd:rgba(177,145,255,.24);
+  --p:#8b3dff;--p2:#c4a0ff;--b:#4338e8;--b2:#8b8cff;
+  --t:#fbfaff;--m:#bcb2d5;--gold:#ffd34e;
+}
+html{scroll-behavior:smooth;text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%}
+body{
+  color:var(--t);
+  font-family:Inter,"SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  letter-spacing:.01em;
+  background:
+    radial-gradient(ellipse at 50% -15%,rgba(139,61,255,.30),transparent 43%),
+    radial-gradient(ellipse at 95% 38%,rgba(67,56,232,.16),transparent 35%),
+    linear-gradient(180deg,#090416 0%,#0b0619 55%,#070311 100%);
+}
+h1,h2,h3,h4,strong,b,.title{
+  font-family:Inter,"SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:-.035em;
+  font-weight:800;
+  text-wrap:balance;
+}
+p{line-height:1.62}
+.c,.card,.panel,.modal{
+  background:linear-gradient(150deg,rgba(34,20,68,.96),rgba(17,12,39,.97) 58%,rgba(13,13,43,.96));
+  border:1px solid rgba(190,160,255,.22);
+  border-radius:21px;
+  box-shadow:0 14px 36px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.075);
+}
+.btn,button.btn{
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:48px;padding:0 19px;
+  border:1px solid rgba(224,203,255,.32);
+  border-radius:15px;
+  color:#fff;
+  background:linear-gradient(180deg,#a65bff 0%,#8538f3 42%,#6329d7 100%);
+  box-shadow:
+    0 5px 0 #3e188f,
+    0 8px 17px rgba(103,48,222,.34),
+    inset 0 1.5px 0 rgba(255,255,255,.42),
+    inset 0 -2px 0 rgba(36,10,91,.24);
+  font-family:inherit;font-size:14px;font-weight:750;letter-spacing:.012em;
+  text-shadow:0 1px 1px rgba(31,8,73,.28);
+  transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:before,button.btn:before{
+  content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:48%;
+  border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent);
+  pointer-events:none;
+}
+.btn:after,button.btn:after{
+  content:"";position:absolute;top:-70%;left:-35%;width:28%;height:240%;
+  transform:rotate(25deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.20),transparent);
+  transition:left .55s ease;pointer-events:none;
+}
+.btn:hover:after,button.btn:hover:after{left:120%}
+.btn:hover,button.btn:hover{filter:brightness(1.09);transform:translateY(-1px)}
+.btn:active,button.btn:active{
+  transform:translateY(4px) scale(.99);
+  box-shadow:0 1px 0 #3e188f,0 3px 8px rgba(103,48,222,.25),inset 0 1px 2px rgba(0,0,0,.18);
+}
+.btn.s,button.btn.s{
+  color:#e9ddff;
+  background:linear-gradient(180deg,#292044 0%,#1a1430 100%);
+  border:1px solid rgba(190,160,255,.27);
+  box-shadow:0 4px 0 #0a0715,0 7px 14px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.10);
+  text-shadow:none;
+}
+.btn.d,button.btn.d{
+  background:linear-gradient(180deg,#fb7185,#be123c);
+  border-color:rgba(255,220,230,.28);
+  box-shadow:0 5px 0 #760d2b,0 8px 16px rgba(190,18,60,.25),inset 0 1px rgba(255,255,255,.28);
+}
+.tag,.pill,.badge{
+  border:1px solid rgba(196,160,255,.3);
+  background:linear-gradient(145deg,rgba(139,61,255,.20),rgba(67,56,232,.13));
+  color:#e9ddff;border-radius:999px;
+}
+input,select,textarea{
+  color:#fbfaff;background:linear-gradient(180deg,rgba(7,4,20,.92),rgba(15,9,34,.96));
+  border:1px solid rgba(174,143,255,.27);border-radius:14px;
+  box-shadow:inset 0 2px 7px rgba(0,0,0,.22),0 1px rgba(255,255,255,.035);
+  font:500 14px/1.4 Inter,"SF Pro Display",-apple-system,sans-serif;
+  min-height:48px;padding:11px 14px;outline:none;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:#a978ff;box-shadow:0 0 0 3px rgba(139,61,255,.17),inset 0 2px 7px rgba(0,0,0,.2);
+}
+label{font-weight:650;letter-spacing:.015em;color:#c9bce7}
+.tabs{
+  padding:5px;border:1px solid rgba(190,160,255,.24);
+  border-radius:19px;background:linear-gradient(180deg,#100a22,#090514);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.38),0 5px 16px rgba(0,0,0,.18);
+}
+.tabs .btn{min-height:46px}
+nav{
+  background:linear-gradient(180deg,rgba(23,14,48,.94),rgba(9,5,24,.97));
+  border:1px solid rgba(190,160,255,.25);border-radius:25px;
+  box-shadow:0 13px 36px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.10);
+  backdrop-filter:blur(22px) saturate(145%);
+}
+nav a{font-weight:650;letter-spacing:-.01em;transition:all .18s ease}
+nav a.on{
+  background:linear-gradient(180deg,#a45aff 0%,#8135ee 48%,#5924ce 100%);
+  border:1px solid rgba(225,205,255,.34);
+  box-shadow:0 4px 0 #37127e,0 7px 17px rgba(124,58,237,.38),inset 0 1px rgba(255,255,255,.38);
+}
+.hero,.hero-v2{
+  border:1px solid rgba(202,170,255,.32);
+  background:
+    radial-gradient(circle at 82% 40%,rgba(171,106,255,.30),transparent 29%),
+    linear-gradient(125deg,#291054 0%,#1a1242 53%,#101b49 100%);
+  box-shadow:0 18px 42px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.12);
+}
+.pitch{
+  border:2px solid rgba(211,190,255,.58);
+  background:
+    linear-gradient(rgba(124,58,237,.13),rgba(67,56,202,.11)),
+    repeating-linear-gradient(0deg,rgba(167,139,250,.08) 0 12.5%,rgba(30,20,70,.06) 12.5% 25%),
+    linear-gradient(145deg,#21104c,#171044 55%,#101a49);
+  box-shadow:0 0 0 5px rgba(124,58,237,.10),0 18px 38px rgba(0,0,0,.38),inset 0 0 48px rgba(139,92,246,.15);
+}
+.tk .lg{
+  border:2px solid #e4caff;
+  box-shadow:0 0 0 3px rgba(124,58,237,.34),0 6px 14px rgba(0,0,0,.5);
+}
+.tk em{
+  color:#fff;background:linear-gradient(90deg,#9333ea,#4338ca);
+  border:1px solid rgba(231,213,255,.36);border-radius:10px;
+  box-shadow:0 3px 8px rgba(0,0,0,.28);font-weight:750;
+}
+a{color:#c6a4ff}
+hr{border-color:rgba(190,160,255,.16)}
+@media(max-width:560px){
+  .btn,button.btn{min-height:47px;border-radius:14px;padding-left:15px;padding-right:15px}
+  nav{left:7px;right:7px;bottom:calc(6px + env(safe-area-inset-bottom))}
+}
+
+</style>
+</head><body><main id="app"><div class="sk"></div><div class="sk"></div></main><nav id="nv"></nav><div class="ov" id="ov"><div class="mb" id="mb"></div></div>
 <script>
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),K='fcng1';
 const PS=['GK','CB','RB','LB','CM','CDM','CAM','RM','LM','RW','LW','ST','CF'],DEF='fcnewgen123',uid=()=>Math.random().toString(36).slice(2,10);
